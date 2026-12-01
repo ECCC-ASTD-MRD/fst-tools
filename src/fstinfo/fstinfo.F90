@@ -123,14 +123,14 @@
                   ,ptdel,record%ni,ptdel,record%nj,ptdel,record%nk,ptdel,record%etiket,ptdel,pndatprinto,pntimeo        &
                   ,ptdel,pndatprintv,pntimev,ptdel,record%deet,ptdel,record%npas                                        &
                   ,ptdel,record%grtyp,ptdel,record%ig1,ptdel,record%ig2,ptdel,record%ig3,ptdel,record%ig4               &
-                  ,ptdel,record%data_type,ptdel,record%data_bits,ptdel,0,ptdel,0                                        &
+                  ,ptdel,record%data_type,ptdel,record%pack_bits,ptdel,0,ptdel,0                                        &
                   ,ptdel,0,ptdel,0,ptdel,record%datev,ptdel,0,ptdel,0,ptdel,record%metadata%stringify(JSON_C_TO_STRING_SPACED)
          else
             write (pnseqout,1000) record%nomvar,ptdel,record%typvar,ptdel,record%ip1,ptdel,record%ip2,ptdel,record%ip3 &
                   ,ptdel,record%ni,ptdel,record%nj,ptdel,record%nk,ptdel,record%etiket,ptdel,pndatprinto,pntimeo        &
                   ,ptdel,pndatprintv,pntimev,ptdel,record%deet,ptdel,record%npas                                        &
                   ,ptdel,record%grtyp,ptdel,record%ig1,ptdel,record%ig2,ptdel,record%ig3,ptdel,record%ig4               &
-                  ,ptdel,record%data_type,ptdel,record%data_bits,ptdel,0,ptdel,0                                        &
+                  ,ptdel,record%data_type,ptdel,record%pack_bits,ptdel,0,ptdel,0                                        &
                   ,ptdel,0,ptdel,0,ptdel,record%datev,ptdel,0,ptdel,0
          endif
       end do
