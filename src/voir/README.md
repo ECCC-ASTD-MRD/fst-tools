@@ -59,7 +59,6 @@ ignored. Tokens are **case-insensitive** and may be separated by `+` or spaces.
 | `DECODE` | `IPALL` | show the decoded IP block |
 | `GRID` | `GRIDINFO` | show the decoded grid (XG1..XG4) |
 | `IG1234` | | show the grid descriptors (IG1..IG4) |
-| `META` | | show the extended metadata (JSON) |
 | `FULL` | | `NINJNK+DATEV+DECODE+GRID` (all three IPs stay on) |
 
 ## Tokens that REMOVE a column (on in the base state)
@@ -92,7 +91,7 @@ ignored. Tokens are **case-insensitive** and may be separated by `+` or spaces.
   `NODTY`, `NOIP23`, `IPALL`, `GRIDINFO`, ...), so existing `-style` strings
   keep working. The canonical names are the longer forms in the tables above.
 - **New tokens** not present in 20.0: `DATESTAMPO`, `NOIP1`, `NOIP2`, `NOIP3`,
-  `NOIPS`, `NOSIZ`, `META`.
+  `NOIPS`, `NOSIZ`.
 - **`FULL`** is `NINJNK+DATEV+IPALL+GRIDINFO`. Unlike 20.0 (whose `FULL`
   suppressed IP2/IP3 via `NOIP23`), 20.1's `FULL` keeps all three IPs on.
 

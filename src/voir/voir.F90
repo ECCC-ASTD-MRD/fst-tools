@@ -5,6 +5,7 @@ program voir
     implicit none
 
 #include "fst-tools_build_info.h"
+
     integer, parameter :: ncle = 5
     external ccard, c_init_appl_var_table
     character(len = 8192) :: ccard_arg, filename
@@ -61,7 +62,7 @@ program voir
         print *,'       DECODE      show the decoded IP block (alias: IPALL)'
         print *,'       GRID        show the decoded grid (XG1..XG4) (alias: GRIDINFO)'
         print *,'       IG1234      show the grid descriptors (IG1..IG4)'
-        print *,'       META        show the extended metadata (JSON)'
+        ! print *,'       META        show the extended metadata (JSON)'
         print *,'       FULL        show everything interesting (NINJNK+DATEV+DECODE+GRID)'
         print *
         print *,'   Tokens that REMOVE a column (on in the base state):'
@@ -94,7 +95,7 @@ program voir
             call source%print_summary(string=val(3))
             success = source%close()
         endif
-        app_status=app_end(-1)
+        app_status = app_end(-1)
     endif
     call qqexit(app_status)
 end
