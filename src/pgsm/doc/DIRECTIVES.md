@@ -1141,11 +1141,14 @@ The first mode(3 arguments, ends by 0) interpolates vectorially 2 variables and 
 
 The second mode (4 or 5 arguments) interpolates vectorially 2 variables, but writes them as wind modulus and direction. 
 
+If `PAIRES` is called with 0 for all arguments except the first one, it will delete a previously defined pair.
+
 ### Usage
 ```
-PAIRES('KEY','VEC_X','VEC_Y', 0)
-PAIRES('KEY','VEC_X','VEC_Y', 'MODULUS')
-PAIRES('KEY','VEC_X','VEC_Y', 'MODULUS', 'WIND_DIR')
+PAIRES('KEY', 'VEC_X', 'VEC_Y', 0)
+PAIRES('KEY', 'VEC_X', 'VEC_Y', 'MODULUS')
+PAIRES('KEY', 'VEC_X', 'VEC_Y', 'MODULUS', 'WIND_DIR')
+PAIRES('KEY', 0, 0, 0, 0)
 ```
 
 | Parameter | Description|
@@ -1158,21 +1161,21 @@ PAIRES('KEY','VEC_X','VEC_Y', 'MODULUS', 'WIND_DIR')
 
 * If the 4th argument is 0, variables VEC_X and VEC_Y are interpolated as a vector and written as is. If "MODULUS" and "WIND_DIR" are defined, then VEC_X and VEC_Y are interpolated but they are transformed into "MODULUS" and "WIND_DIR".
 
-* N.B. Must precede CHAMP. Initialized pairs: PAIRES( 'UV','UU','VV',0)
+* N.B. Must precede CHAMP. Initialized pairs: PAIRES('UV','UU','VV', 0)
 
 ### Examples
 ```
-PAIRES('UV','UU','VV', 0)
+PAIRES('UV', 'UU', 'VV', 0)
 ```
 * if CHAMP(UV, ...) is invoked, fields UU and VV are read, vectorially interpolated and written as UU and VV in the output file.
 
 ```
-PAIRES('VENT','UU','VV','UV')
+PAIRES('VENT', 'UU', 'VV', 'UV')
 ```
 * if CHAMP(VENT, ...) is invoked, fields UU and VV are read and vectorially interpolated. The modulus of the wind (UV) is written in the output file.
 
 ```
-PAIRES('UVS' ,'US','VS',0)
+PAIRES('UVS', 'US', 'VS', 0)
 ```
 * if CHAMP(UVS, ...) is invoked, fields US and VS are read, vectorially interpolated and written as US and VS on the target grid.
 
@@ -1182,10 +1185,13 @@ PAIRES('MOD_UVS' ,'US' ,'VS' ,'UVSS')
 * if CHAMP(MOD_UVS, ...) is invoked, fields US and VS are read and vectorially interpolated. The modulus of the wind (UVSS) is written in the output file.
 
 ```
-PAIRES('WIND_UVS','US' ,'VS' ,'UVSS','WDSS')
+PAIRES('WIND_UVS', 'US', 'VS', 'UVSS', 'WDSS')
 ```
 * if CHAMP(WIND_UVS, ...) is invoked, fields UU and VV are read and vectorially interpolated. The modulus of the wind (UVSS) and the wind direction (WDSS) are written in the output file.
 
+PAIRES('UV', 0, 0, 0)
+```
+* Deletes the UV pair ('UU', 'VV'). Both fields can then be interpolated as regular fields.
 
 ---
 ## METSYM

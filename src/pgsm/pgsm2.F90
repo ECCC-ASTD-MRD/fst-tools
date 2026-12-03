@@ -157,7 +157,7 @@ END INTERFACE
     data defo /981*'SCRAP', 'TAPE2', 'TAPE4','$INPUT','$OUTPUT','OPRUN','INFO   ','ISENT_SCRAP','IMPOS_SCRAP','OUI'/
     data lfn  /981*'SCRAP', 'TAPE2', 'TAPE4','$INPUT','$OUTPUT','NON',  'INFO   ','ISENT_SCRAP','IMPOS_SCRAP','NON'/
 
-        data form/'(A8)'/
+    data form/'(A8)'/
 
     data nheure,  heures, nnoms,  npack,  nhur, nomb, ichck         /0,  MXHEURE*-2, 0,      -16,    1,    0,    0/
 
@@ -165,7 +165,7 @@ END INTERFACE
 
     data ecarts,     facts,     pose,     ixlat, ixlon       /256*0.0, 256*1.0, .false., 0, 0 /
 
-       data nchamp,  ngr,  nsort,   nchmp,   icnt, nlalo         /  1,    0,     0,        1,      0,     0 /
+    data nchamp,  ngr,  nsort,   nchmp,   icnt, nlalo         /  1,    0,     0,        1,      0,     0 /
 
     data valid, voire,   voirs, message,seldat       /.false.,.false., .false.,.true.,.false.  /
 
@@ -185,13 +185,13 @@ END INTERFACE
 
     data printen,printsr,mtdone/.false.,.false.,.false./
 
-     data nis,njs,nif,njf,ninc,njnc,if9/1,1,1000,1000,10,10,0/
+    data nis,njs,nif,njf,ninc,njnc,if9/1,1,1000,1000,10,10,0/
 
-      data niis,njjs,niif,njjf,niinc,njjnc/1,1,1000,1000,10,10/
+    data niis,njjs,niif,njjf,niinc,njjnc/1,1,1000,1000,10,10/
 
-      data if7,if8,npairuv,npair/0,0,4,7/
+    data if7,if8,npairuv,npair/0,0,4,7/
 
-      data clatmin,clatmax,clonmin,clonmax,ncoords/-90.0, +90.0, 0.0, 360.0, 0/
+    data clatmin,clatmax,clonmin,clonmax,ncoords/-90.0, +90.0, 0.0, 360.0, 0/
 
     data qlxcon( 1) /'ZON'     /  qlxval( 1) /      1 /
     data qlxcon( 2) /'MER'     /  qlxval( 2) /      2 /
@@ -326,14 +326,14 @@ END INTERFACE
     data qlxcon(118)/'STAMP'   /  qlxval(118)/ 0 /
     data qlxcon(119)/'YMDHMS'  /  qlxval(119)/ 1 /
     data qlxcon(120)/'ISO8601' /  qlxval(120)/ 2 /
-        data qlxcon(121)/'FAST'    /  qlxval(121)/ 1 /
-        data qlxcon(122)/'BEST'    /  qlxval(122)/ 2 /
-        data qlxcon(123)/'MOYENNE' /  qlxval(123)/ 4 /
-        data qlxcon(124)/'GRIDAVG' /  qlxval(124)/ 4 /
-        data qlxcon(125)/'SPHRAVG' /  qlxval(125)/ 5 /
-        data qlxcon(126)/'EXCLUDE' /  qlxval(126)/ 31/
-        data qlxcon(127)/'ORIGIN'  /  qlxval(127)/ 1023 /
-        data qlxcon(128)/'RESV128' /  qlxval(128)/ 0 /
+    data qlxcon(121)/'FAST'    /  qlxval(121)/ 1 /
+    data qlxcon(122)/'BEST'    /  qlxval(122)/ 2 /
+    data qlxcon(123)/'MOYENNE' /  qlxval(123)/ 4 /
+    data qlxcon(124)/'GRIDAVG' /  qlxval(124)/ 4 /
+    data qlxcon(125)/'SPHRAVG' /  qlxval(125)/ 5 /
+    data qlxcon(126)/'EXCLUDE' /  qlxval(126)/ 31/
+    data qlxcon(127)/'ORIGIN'  /  qlxval(127)/ 1023 /
+    data qlxcon(128)/'RESV128' /  qlxval(128)/ 0 /
 
     data(qlxlcon(i),i=1,2)/'OUI', 'NON'/
     data(qlxlval(i),i=1,2)/1,0/
@@ -609,15 +609,15 @@ END INTERFACE
 !             etiklat=nom de l'etiquette latitude
 !             etiklon=nom de l'etiquette longitude
 
-    call qlxinx (pairvct, "PAIRES",npairuv, 0305,2)
+    call qlxinx (pairvct, "PAIRES", npairuv, 0305, 2)
 !      ex: paires("uv","uu","vv",0) vecteur "uu","vv" geographique
 !                                     niveau donne par champ
 !      ex: paires("ventuvs","us","vs","uv") vitesse du vent a la surface
 !      ex: paires("uvs","us","vs",0) vecteurs du vent a la surface
 
-   call qlxinx (pgcoupe,'MOYENT', nmoy, 0232,2)
-   call qlxinx (moysrt,'MOYSRT', nmoy, 0232,2)
-   call qlxinx (liren,'LIREE', nlire, 0708,2)
+    call qlxinx (pgcoupe,'MOYENT', nmoy, 0232,2)
+    call qlxinx (moysrt,'MOYSRT', nmoy, 0232,2)
+    call qlxinx (liren,'LIREE', nlire, 0708,2)
     call qlxinx (lirsr,'LIRES', nlire, 0708,2)
     call qlxinx(plmnmod,'PLUSE', najou, 0707,2)
     call qlxinx (pluss,'PLUSS', najou, 0707,2)
@@ -628,15 +628,15 @@ END INTERFACE
     call qlxinx (moinse,'MOINSE', nenle, 0707,2)
     call qlxinx (moinss,'MOINSS', nenle, 0707,2)
     call qlxinx (moyene,'MOYENE', nmoys, 0101,2)
-   call qlxinx (ecrits,'ECRITS',  necrt, 0814,2)
-   call qlxinx (modul2e,'MODUL2E', nmod, 0707,2)
-   call qlxinx (modul2s,'MODUL2S', nmod, 0707,2)
-   call qlxinx (racine,'RACINE', nraci, 0101,2)
-   call qlxinx (operat, 'PFOIS', npfo, 0303,2)
-   call qlxinx (expon, 'EXPON', npex, 0101,2)
-   call qlxinx (alogn, 'ALOGN', npex, 0101,2)
-   call qlxinx (absolu,  'ABSOLU', npex, 0101,2)
-   call qlxinx (carre, 'CARRE', npex, 0101,2)
+    call qlxinx (ecrits,'ECRITS',  necrt, 0814,2)
+    call qlxinx (modul2e,'MODUL2E', nmod, 0707,2)
+    call qlxinx (modul2s,'MODUL2S', nmod, 0707,2)
+    call qlxinx (racine,'RACINE', nraci, 0101,2)
+    call qlxinx (operat, 'PFOIS', npfo, 0303,2)
+    call qlxinx (expon, 'EXPON', npex, 0101,2)
+    call qlxinx (alogn, 'ALOGN', npex, 0101,2)
+    call qlxinx (absolu,  'ABSOLU', npex, 0101,2)
+    call qlxinx (carre, 'CARRE', npex, 0101,2)
 
     call qlxinx (qqqecho, 'ECHO',   dum, 0101, 2)
     call qlxinx (qqqident,'IDENT',  npar, 0103, 2)
@@ -644,20 +644,20 @@ END INTERFACE
     call qlxinx (coord,   'COORD',  dum, 0202, 2)
     call qlxinx (qqqfilt, 'FILTRE', dum, 0204, 2)
 
-      call qlxins (npack,  'COMPAC',  dum, 1, 1)
+    call qlxins (npack,  'COMPAC',  dum, 1, 1)
     call qlxins (message,'MESSAGE', dum, 1, 1)
     call qlxins (numdel, 'DELTA',   dum, 1, 1)
     call qlxins (typeent,'TYPEENT', dum, 1, 1)
     call qlxins (typesrt,'TYPESRT', dum, 1, 1)
     call qlxins ( voire, 'VOIRENT', dum, 1, 1)
     call qlxins ( voirs, 'VOIRSRT', dum, 1, 1)
-   call qlxins ( pose,  'PAUSE',   dum, 1, 1)
+    call qlxins ( pose,  'PAUSE',   dum, 1, 1)
     call qlxins ( userdate,  'DATE',    dum, 3, 1)
     call qlxins (seldat, 'OPDAT',   dum, 1, 1)
     call qlxins (printen,'PRINTEN', dum,7, 1)
     call qlxins (printsr,'PRINTSR', dum,7, 1)
     call qlxins (etikent,'ETIKENT', nwetike, 3, 1)
-   call qlxins (masque, 'MASQUE',  dum, 1, 1)
+    call qlxins (masque, 'MASQUE',  dum, 1, 1)
     call qlxins (etiksrt,'ETIKSRT', nwetiks, 3, 1)
     call qlxins (numero, 'ENREG',   dum, 1, 1)
     call qlxins (ip2srt, 'IP2SRT',  dum, 1, 1)
@@ -668,7 +668,7 @@ END INTERFACE
     call qlxins (diese,  'DIESE',dum,1,1)
     call qlxins (ip1style, 'IP1STYLE', dum, 1, 1)
     call qlxins (dateform, 'DATEFORM', dum, 1, 1)
-   call qlxins (compression_level, 'COMPRESS', dum, 1, 1)
+    call qlxins (compression_level, 'COMPRESS', dum, 1, 1)
 
     do i=1,127
        call qlxins(qlxval(i), qlxcon(i), dum, 1, 0)
@@ -730,12 +730,11 @@ END INTERFACE
 
     call initid
 
-
-    iopc= app_loglevel(lfn(idx_msglvl))
+    iopc = app_loglevel(lfn(idx_msglvl))
     ier = fstopl('REDUCTION32',.true.,.false.)
 
-    ipose= 0
-    call readlx(5,kend,ipose)
+    ipose = 0
+    call readlx(5, kend, ipose)
 
 !   initialise variable de printsr
 
