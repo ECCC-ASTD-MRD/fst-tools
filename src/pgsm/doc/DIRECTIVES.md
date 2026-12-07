@@ -1165,15 +1165,15 @@ PAIRES('KEY', 0, 0, 0, 0)
 
 ### Predefined pairs
 
-| Pair name | 1st component | 2nd component | Out length | Out direction |
-| :-------: | :-----------: | :-----------: | :--------: | :-----------: |
-| VENT      |       UU      |       VV      |     UV     |               |
-| UV        |       UU      |       VV      |     ??     |               |
-| VENTUVS   |       US      |       VS      |     UV     |               |
-| UVS       |       US      |       VS      |     ??     |               |
-| WDUV      |       UU      |       VV      |     UV     |       WD      |
-| WDUD      |       UD      |       VD      |     UV     |       WD      |
-| !#@$!#@$  |       >>      |       ^^      |     >>     |       ^^      |
+|  Pair name  | 1st component | 2nd component | Out length | Out direction |
+| :---------: | :-----------: | :-----------: | :--------: | :-----------: |
+| `VENT`      |      `UU`     |      `VV`     |    `UV`    |               |
+| `UV`        |      `UU`     |      `VV`     |    `??`    |               |
+| `VENTUVS`   |      `US`     |      `VS`     |    `UV`    |               |
+| `UVS`       |      `US`     |      `VS`     |    `??`    |               |
+| `WDUV`      |      `UU`     |      `VV`     |    `UV`    |      `WD`     |
+| `WDUD`      |      `UD`     |      `VD`     |    `UV`    |      `WD`     |
+| `!#@$!#@$`  |      `>>`     |      `^^`     |    `>>`    |      `^^`     |
 
 ### Examples
 ```
