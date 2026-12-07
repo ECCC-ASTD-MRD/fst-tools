@@ -1163,6 +1163,18 @@ PAIRES('KEY', 0, 0, 0, 0)
 
 * N.B. Must precede CHAMP. Initialized pairs: PAIRES('UV','UU','VV', 0)
 
+### Predefined pairs
+
+| Pair name | 1st component | 2nd component | Out length | Out direction |
+| :-------: | :-----------: | :-----------: | :--------: | :-----------: |
+| VENT      |       UU      |       VV      |     UV     |               |
+| UV        |       UU      |       VV      |     ??     |               |
+| VENTUVS   |       US      |       VS      |     UV     |               |
+| UVS       |       US      |       VS      |     ??     |               |
+| WDUV      |       UU      |       VV      |     UV     |       WD      |
+| WDUD      |       UD      |       VD      |     UV     |       WD      |
+| !#@$!#@$  |       >>      |       ^^      |     >>     |       ^^      |
+
 ### Examples
 ```
 PAIRES('UV', 'UU', 'VV', 0)
