@@ -1176,6 +1176,7 @@ PAIRES('KEY', 0, 0, 0, 0)
 | `!#@$!#@$`  |      `>>`     |      `^^`     |    `>>`    |      `^^`     |
 
 ### Examples
+
 ```
 PAIRES('UV', 'UU', 'VV', 0)
 ```
@@ -1201,6 +1202,7 @@ PAIRES('WIND_UVS', 'US', 'VS', 'UVSS', 'WDSS')
 ```
 * if CHAMP(WIND_UVS, ...) is invoked, fields UU and VV are read and vectorially interpolated. The modulus of the wind (UVSS) and the wind direction (WDSS) are written in the output file.
 
+```
 PAIRES('UV', 0, 0, 0)
 ```
 * Deletes the UV pair ('UU', 'VV'). Both fields can then be interpolated as regular fields.
