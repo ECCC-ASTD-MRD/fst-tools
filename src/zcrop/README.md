@@ -77,7 +77,7 @@ The subwindow defined by the rectangle (imin, jmin), (imax, jmax) can be set usi
 zcrop -src ... -dst ... -imin imin -jmin jmin -imax imax -jmax jmax
 ```
 
-*Note*: imin and jmin do not represent the number of grid pts removed, but
+**Note**: imin and jmin do not represent the number of grid pts removed, but
 rather the starting points. Hence, they cannot be set to 0 (for example, if
 you do not wish to crop from the western/southern boundaries), otherwise you
 will receive an error:
@@ -94,17 +94,17 @@ The subwindow defined by the rectangle (xmin, ymin), (xmax, ymax) can be set usi
 zcrop -src ... -dst ... -xmin xmin -ymin ymin -xmax xmax -ymax ymax
 ```
 
-*Note*: before defining a subwindow in real coordinates, the user must know
+**Note**: before defining a subwindow in real coordinates, the user must know
 the range of the values stored in the positional records, otherwise
 unpredictable results are expected.
 
 Also one must be careful about the values chosen… when using very precise
 floating values… For example, suppose that a dump from fst2xml shows an axis
-value of *275.4*. If a user wants to set the first grid point of the subdomain
+value of **275.4**. If a user wants to set the first grid point of the subdomain
 to this value, it is possible that this point gets excluded because this
-number (*275.4*) was internally translated on the command line as *275.4002*
-while the stored axis value is *275.3999*. In that case a slightly lower value
-(*275.3*), or a value halfway between this grid point and the first axis value
+number (**275.4**) was internally translated on the command line as **275.4002**
+while the stored axis value is **275.3999**. In that case a slightly lower value
+(**275.3**), or a value halfway between this grid point and the first axis value
 to the left would give more reliable results.
 
 # Examples
@@ -121,13 +121,13 @@ zcrop -src $2007103100_000 -dst ~/axay_global_model.fst
 
 This command extracts the 1st positional records from the source file and writes them in the output file.
 
-This is equivalent to using *editfst* with
+This is equivalent to using **editfst** with
 
 ```bash
 desire(-1, ['^^','>>'], -1, -1, -1, -1, -1)
 ```
 
-or using *pgsm* with:
+or using **pgsm** with:
 
 ```bash
 sortie(std,100)
@@ -157,7 +157,7 @@ zcrop -src 2007103100_000 -dst ~/gem_canada.fst
 ```
 
 To enter negative values put a '=' before the sign of the value in this
-example we want the Y axis to go from *LAT -40* to *LAT -20* ie -xmin 215.0
+example we want the Y axis to go from **LAT -40** to **LAT -20** ie -xmin 215.0
 -xmax 310.0 -ymin =-40.0 -ymax=-20.0
 
 The cropped domain (full grid):
