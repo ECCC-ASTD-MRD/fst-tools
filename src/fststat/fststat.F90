@@ -1,5 +1,6 @@
 program fststat
     use app
+    use ieee_exceptions
     use rmn_fst24
     implicit none
 
@@ -17,6 +18,8 @@ program fststat
     type(fst_file), dimension(40) :: sources
 
     integer :: i, ipos, nf
+
+    call ieee_set_halting_mode(ieee_invalid, .false.)
 
     call ccard(cle, def, val, 40, ipos)
 

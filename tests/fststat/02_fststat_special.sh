@@ -7,24 +7,26 @@
 #                            does not handle 64-bit integers; XDF cannot store
 #                            them and reading them as 4-byte elements gives
 #                            garbage)
-#   PINF  REAL/32 +Inf    -> stats line with Infinity values + warning
-#   NINF  REAL/32 -Inf    -> stats line with -Infinity values + warning
-#   NANF  REAL/32 NaN     -> stats line with correct values (NaN skipped)
-#                            + warning
-#   AINF  REAL/32 all +Inf -> stats line with Inf mean, NaN stdev + warning
-#   ANAN  REAL/32 all NaN  -> stats line with NaN mean/stdev + warning
-#   MIXN  REAL/32 NaN+Inf  -> stats line with Inf mean, NaN stdev + both
-#                            NaN and infinity warnings
+#   PINF  REAL/32 +Inf    -> stats line with Inf mean/stdev + non-finite warning
+#   NINF  REAL/32 -Inf    -> stats line with -Inf mean/stdev + non-finite warning
+#   NANF  REAL/32 NaN     -> stats line with NaN mean/stdev + non-finite warning
+#   AINF  REAL/32 all +Inf -> stats line with Inf mean/stdev + non-finite warning
+#   ANAN  REAL/32 all NaN  -> stats line with NaN mean/stdev + non-finite warning
+#   MIXN  REAL/32 NaN+Inf  -> stats line with NaN mean/stdev + non-finite warning
+#
+# Non-finite values are NOT skipped: they propagate into the mean/stdev, and
+# any record whose mean is non-finite gets a single
+# "Record contains non-finite values." warning.
 #
 # This test checks:
 #   (a) I64S: the record is skipped with a "NOT SUPPORTED" message (no stats
 #       line, no RMN error),
-#   (b) PINF/NINF: a stats line is printed with Inf values and its own
-#       "Number of infinities" warning,
-#   (c) NANF: a stats line is printed with the correct mean (NaN is skipped)
-#       and its own "Number of NaN" warning,
+#   (b) PINF/NINF: a stats line is printed with Inf mean and its own
+#       non-finite warning,
+#   (c) NANF: a stats line is printed with NaN mean (NaN propagates) and its
+#       own non-finite warning,
 #   (d) AINF/ANAN/MIXN: a stats line is printed with the expected mean
-#       (Inf / NaN / Inf) and its own warning(s),
+#       (Inf / NaN / NaN) and its own warning,
 #   (e) the process runs to completion (final "Status" banner present).
 #
 # Because fststat now prints each stats line and its warnings through the same
@@ -86,6 +88,12 @@ get_block() {
 # The first token of the Mean: field (e.g. "0.200000E+01", "Infinity").
 mean_field() { echo "$1" | sed -n 's/.* Mean:[[:space:]]*\([^ ]*\).*/\1/p'; }
 
+# The first token of the StDev: field.
+stdev_field() { echo "$1" | sed -n 's/.* StDev:[[:space:]]*\([^ ]*\).*/\1/p'; }
+
+# True if the block contains the single non-finite warning.
+has_nf_warning() { echo "$1" | grep -q "Record contains non-finite values."; }
+
 echo "=== (a) I64S: 64-bit SIGNED -> skipped with a NOT SUPPORTED message ==="
 line=$(get_line "I64S")
 if [ -z "${line}" ]; then
@@ -100,7 +108,7 @@ else
     bad "no 'NOT SUPPORTED' skip message for I64S"
 fi
 
-echo "=== (b) PINF/NINF: infinities -> Inf values + warning ==="
+echo "=== (b) PINF/NINF: infinities -> Inf mean + non-finite warning ==="
 for nv in PINF NINF; do
     line=$(get_line "${nv}")
     if [ -z "${line}" ]; then
@@ -115,37 +123,36 @@ for nv in PINF NINF; do
         bad "${nv}: mean is not Inf (got '${mf}')"
     fi
     block=$(get_block "${nv}")
-    if echo "${block}" | grep -q "Number of infinities in record"; then
-        ok "${nv}: its own 'Number of infinities' warning is attached"
+    if has_nf_warning "${block}"; then
+        ok "${nv}: its own non-finite warning is attached"
     else
-        bad "${nv}: no 'Number of infinities' warning attached to its stats line"
+        bad "${nv}: no non-finite warning attached to its stats line"
     fi
 done
 
-echo "=== (c) NANF: NaN -> correct values (NaN skipped) + warning ==="
+echo "=== (c) NANF: NaN -> NaN mean (NaN propagates) + non-finite warning ==="
 line=$(get_line "NANF")
 if [ -z "${line}" ]; then
     bad "no stats line for NANF"
 else
     echo "    ${line}"
-    # Mean of 1,2,3 with the NaN entry ignored: (1+2+3)/3 = 2.0
+    # Mean of 1,2,3,NaN with NaN propagating: NaN
     mf=$(mean_field "${line}")
-    within=$(awk -v a="${mf}" -v e="2.0" 'BEGIN { d = a - e; if (d < 0) d = -d; print (d < 1e-6) ? 1 : 0 }')
-    if [ "${within}" -eq 1 ]; then
-        ok "NANF: mean is 2.0 (NaN entry ignored)"
+    if echo "${mf}" | grep -qi "nan"; then
+        ok "NANF: mean is NaN (NaN propagates)"
     else
-        bad "NANF: mean is not 2.0 (got '${mf}')"
+        bad "NANF: mean is not NaN (got '${mf}')"
     fi
     block=$(get_block "NANF")
-    if echo "${block}" | grep -q "Number of NaN in record"; then
-        ok "NANF: its own 'Number of NaN' warning is attached"
+    if has_nf_warning "${block}"; then
+        ok "NANF: its own non-finite warning is attached"
     else
-        bad "NANF: no 'Number of NaN' warning attached to its stats line"
+        bad "NANF: no non-finite warning attached to its stats line"
     fi
 fi
 
 echo "=== (d) AINF/ANAN/MIXN: all-non-finite records ==="
-# AINF (all +Inf): mean is Inf, stdev is NaN (no finite values to vary).
+# AINF (all +Inf): mean and stdev are Inf.
 line=$(get_line "AINF")
 if [ -z "${line}" ]; then
     bad "no stats line for AINF"
@@ -158,13 +165,13 @@ else
         bad "AINF: mean is not Inf (got '${mf}')"
     fi
     block=$(get_block "AINF")
-    if echo "${block}" | grep -q "Number of infinities in record"; then
-        ok "AINF: its own 'Number of infinities' warning is attached"
+    if has_nf_warning "${block}"; then
+        ok "AINF: its own non-finite warning is attached"
     else
-        bad "AINF: no 'Number of infinities' warning attached to its stats line"
+        bad "AINF: no non-finite warning attached to its stats line"
     fi
 fi
-# ANAN (all NaN): mean and stdev are NaN (no finite values at all).
+# ANAN (all NaN): mean and stdev are NaN.
 line=$(get_line "ANAN")
 if [ -z "${line}" ]; then
     bad "no stats line for ANAN"
@@ -177,35 +184,29 @@ else
         bad "ANAN: mean is not NaN (got '${mf}')"
     fi
     block=$(get_block "ANAN")
-    if echo "${block}" | grep -q "Number of NaN in record"; then
-        ok "ANAN: its own 'Number of NaN' warning is attached"
+    if has_nf_warning "${block}"; then
+        ok "ANAN: its own non-finite warning is attached"
     else
-        bad "ANAN: no 'Number of NaN' warning attached to its stats line"
+        bad "ANAN: no non-finite warning attached to its stats line"
     fi
 fi
-# MIXN (NaN + Inf, no finite): mean is Inf (Inf/2), stdev is NaN.
+# MIXN (NaN + Inf): NaN + Inf in the sum -> NaN mean, NaN stdev.
 line=$(get_line "MIXN")
 if [ -z "${line}" ]; then
     bad "no stats line for MIXN"
 else
     echo "    ${line}"
     mf=$(mean_field "${line}")
-    if echo "${mf}" | grep -qi "inf"; then
-        ok "MIXN: mean is Inf (${mf})"
+    if echo "${mf}" | grep -qi "nan"; then
+        ok "MIXN: mean is NaN (NaN + Inf sum is NaN)"
     else
-        bad "MIXN: mean is not Inf (got '${mf}')"
+        bad "MIXN: mean is not NaN (got '${mf}')"
     fi
-    # MIXN has both NaN and infinities, so it must log BOTH warnings.
     block=$(get_block "MIXN")
-    if echo "${block}" | grep -q "Number of NaN in record"; then
-        ok "MIXN: its own 'Number of NaN' warning is attached"
+    if has_nf_warning "${block}"; then
+        ok "MIXN: its own non-finite warning is attached"
     else
-        bad "MIXN: no 'Number of NaN' warning attached to its stats line"
-    fi
-    if echo "${block}" | grep -q "Number of infinities in record"; then
-        ok "MIXN: its own 'Number of infinities' warning is attached"
-    else
-        bad "MIXN: no 'Number of infinities' warning attached to its stats line"
+        bad "MIXN: no non-finite warning attached to its stats line"
     fi
 fi
 
