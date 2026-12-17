@@ -1,5 +1,6 @@
 !> Compare 2 fst files
 program fstcomp
+    use, intrinsic :: ieee_exceptions
     use, intrinsic :: iso_fortran_env, only: int64
     use app
     use rmn_fst24
@@ -164,6 +165,8 @@ program fstcomp
     type(fst_query)  :: querya, queryb
     logical          :: success
     integer          :: status
+
+    call ieee_set_halting_mode(ieee_invalid, .false.)
 
     ! EXTRACTION DES CLES DE LA SEQUENCE D'APPEL
     I = -1
@@ -483,8 +486,8 @@ END
 !> Compare two 32 bits real fields
 integer function rcmp1d(a, b, limite, limval, pack_err, rawIp1)
     use app
+    use ieee_arithmetic
     use rmn_fst24
-    use, intrinsic :: ieee_arithmetic
     implicit none
 
     !< \return 0 when the fields are equivalent, 2 otherwise
@@ -519,14 +522,12 @@ integer function rcmp1d(a, b, limite, limval, pack_err, rawIp1)
     integer :: i, kind, irange
     character(len = 15) :: level
     real :: rlevel
-    real(kind = real64) :: sum_a, sum_b, sa2, sb2, err, rel_err, max_rel_err, avg_a, avg_b, avg_diff
-    real(kind = real64) :: val_a, val_b, fsize, errlim, errval, vara, varb, sab
+    real(kind = real64) :: sum_a, sum_b, sa2, sb2, err, rel_err, max_rel_err, avg_a, avg_b, &
+                           val_a, val_b, fsize, errlim, errval, vara, varb, sab
     real :: min_a, max_a, min_b, max_b, range_a, range_b, deux_exp_nb
     real :: ratio_max, ratio
     real :: err_unit
     integer(int64) :: num_diff
-    integer(int64) :: num_nan_a, num_nan_b
-    integer(int64) :: num_inf_a, num_inf_b
 
     external statfldx
 
@@ -551,68 +552,38 @@ integer function rcmp1d(a, b, limite, limval, pack_err, rawIp1)
     sum_err_abs = 0.0
     max_err_abs = 0.0
     ratio_max = 0.0
-    min_a = ieee_value(min_a, ieee_positive_inf)
-    max_a = ieee_value(max_a, ieee_negative_inf)
-    min_b = ieee_value(min_b, ieee_positive_inf)
-    max_b = ieee_value(max_b, ieee_negative_inf)
+    min_a = data_a(1)
+    max_a = data_a(1)
+    min_b = data_b(1)
+    max_b = data_b(1)
     do i = 1, size
         val_a = data_a(i)
         val_b = data_b(i)
-        ! print '(6(A, F10.1))', 'val_a=', val_a, ' val_b=', val_b, &
-        !         ' min_a=', min_a, ' max_a=', max_a, ' min_b=', min_b, ' max_b=', max_b
-
-        if (ieee_is_nan(val_a)) then
-            num_nan_a = num_nan_a + 1
-        else if (.not. ieee_is_finite(val_a)) then
-            num_inf_a = num_inf_a + 1
+        min_a = min(min_a, data_a(i))
+        max_a = max(max_a, data_a(i))
+        min_b = min(min_b, data_b(i))
+        max_b = max(max_b, data_b(i))
+        if (abs(val_a - val_b) < errval) then
+            val_a = val_b
         endif
-        if (ieee_is_nan(val_b)) then
-            num_nan_b = num_nan_b + 1
-        else if (.not. ieee_is_finite(val_b)) then
-            num_inf_b = num_inf_b + 1
-        endif
-
-        if (ieee_is_finite(val_a) .and. ieee_is_finite(val_b)) then
-            min_a = min(min_a, val_a)
-            max_a = max(max_a, val_a)
-            min_b = min(min_b, val_b)
-            max_b = max(max_b, val_b)
-
-            if (abs(val_a - val_b) < errval) then
-                val_a = val_b
-            endif
-            sum_a = sum_a + val_a
-            sum_b = sum_b + val_b
-            if (val_a /= val_b) then
-                if (val_a /= 0.0) ratio = real( (max(val_a, val_b) - min(val_a, val_b)) / val_a * 100 )
-                if (ratio > ratio_max) ratio_max = ratio
-                num_diff = num_diff + 1
-                err_abs = real( abs(val_a - val_b) )
-                sum_err_abs = sum_err_abs + err_abs
-                max_err_abs = max(err_abs, max_err_abs)
-                rel_err = 0.0
-                if (val_a /= 0.0) then
-                    rel_err = abs(1.0 - val_b / val_a)
-                elseif (val_b /= 0.0) then
-                    rel_err = abs(1.0 - val_a / val_b)
-                endif
-                max_rel_err = max(max_rel_err, rel_err)
-                err = err + rel_err
-            endif
-        else if (ieee_is_nan(val_a) .neqv. ieee_is_nan(val_b)) then
+        sum_a = sum_a + val_a
+        sum_b = sum_b + val_b
+        if (val_a /= val_b) then
+            if (val_a /= 0.0) ratio = real( (max(val_a, val_b) - min(val_a, val_b)) / val_a * 100 )
+            if (ratio > ratio_max) ratio_max = ratio
             num_diff = num_diff + 1
-            max_rel_err = ieee_value(max_rel_err, ieee_positive_inf)
-        else if (ieee_is_nan(val_a) .and. ieee_is_nan(val_b)) then
-            ! Both are NaN, consider them equivalent
-        else if (ieee_is_finite(val_a) .neqv. ieee_is_finite(val_b)) then
-            num_diff = num_diff + 1
-            max_rel_err = ieee_value(max_rel_err, ieee_positive_inf)
-        else 
-            if (val_a /= val_b) then
-            num_diff = num_diff + 1
-            max_rel_err = ieee_value(max_rel_err, ieee_positive_inf)
+            err_abs = real( abs(val_a - val_b) )
+            sum_err_abs = sum_err_abs + err_abs
+            max_err_abs = max(err_abs, max_err_abs)
+            rel_err = 0.0
+            if (val_a /= 0.0) then
+                rel_err = abs(1.0 - val_b / val_a)
+            elseif (val_b /= 0.0) then
+                rel_err = abs(1.0 - val_a / val_b)
             endif
-        endif
+            max_rel_err = max(max_rel_err, rel_err)
+            err = err + rel_err
+            endif
     end do
 
     write(app_msg, *) 'num_diff = ', num_diff, ' sur un total de ', size
@@ -628,39 +599,32 @@ integer function rcmp1d(a, b, limite, limval, pack_err, rawIp1)
     err = err / fsize
     avg_a = sum_a / fsize
     avg_b = sum_b / fsize
-    avg_diff = ieee_value(avg_diff, ieee_quiet_nan)
-    if (ieee_is_finite(avg_a) .and. ieee_is_finite(avg_b)) avg_diff = avg_b - avg_a
-    sum_err_abs = real(sum_err_abs / fsize)
-
-    if (ieee_is_finite(avg_a) .and. ieee_is_finite(avg_b)) then
-        do i = 1, size
-            if (ieee_is_finite(data_a(i)) .and. ieee_is_finite(data_b(i))) then
-                val_a = data_a(i) - avg_a
-                val_b = data_b(i) - avg_b
-                if (abs(data_a(i) - data_b(i)) < errval) then
-                    val_b = val_a
-                endif
-                sab = sab + val_a * val_b
-                sa2 = sa2 + val_a * val_a
-                sb2 = sb2 + val_b * val_b
-            endif
-        end do
-        vara = sa2 / fsize
-        varb = sb2 / fsize
-        write(app_msg, *) 'sab avant=', sab
-        call app_log(app_debug, app_msg)
-        if (sa2 * sb2 /= 0.0) then
-            sab = sab / sqrt(sa2 * sb2)
-            write(app_msg, *) 'sa2,sb2,sqtr,sab=', sa2, sb2, sqrt(sa2*sb2), sab
-            call app_log(app_debug, app_msg)
-        elseif (sa2 == 0.0 .and. sb2 == 0.0) then
-            sab = 1.0
-        elseif (sa2 == 0.) then
-            sab = sqrt(varb)
-        else
-            sab = sqrt(vara)
+    do i = 1, size
+        val_a = data_a(i) - avg_a
+        val_b = data_b(i) - avg_b
+        if (abs(data_a(i) - data_b(i)) < errval) then
+            val_b = val_a
         endif
-    end if
+        sab = sab + val_a * val_b
+        sa2 = sa2 + val_a * val_a
+        sb2 = sb2 + val_b * val_b
+    end do
+    sum_err_abs = real(sum_err_abs / fsize)
+    vara = sa2 / fsize
+    varb = sb2 / fsize
+    write(app_msg, *) 'sab avant=', sab
+    call app_log(app_debug, app_msg)
+    if (sa2 * sb2 /= 0.0) then
+        sab = sab / sqrt(sa2 * sb2)
+        write(app_msg, *) 'sa2,sb2,sqtr,sab=', sa2, sb2, sqrt(sa2*sb2), sab
+        call app_log(app_debug, app_msg)
+    elseif (sa2 == 0.0 .and. sb2 == 0.0) then
+        sab = 1.0
+    elseif (sa2 == 0.) then
+        sab = sqrt(varb)
+    else
+        sab = sqrt(vara)
+    endif
 
     write(app_msg, *) 'sa2,sb2,vara,varb,sab=', sa2, sb2, vara, varb, sab
     call app_log(app_debug, app_msg)
@@ -674,22 +638,22 @@ integer function rcmp1d(a, b, limite, limval, pack_err, rawIp1)
 
     if ((max_rel_err <= errlim) .and. (pack_err == 0)) then
         write(app_msg, equiv_fmt) a%nomvar, b%etiket, level, a%ip2, a%ip3, &
-            max_rel_err, err, vara, sab, avg_a, avg_diff, max_err_abs, sum_err_abs
+            max_rel_err, err, vara, sab, avg_a, avg_b - avg_a, max_err_abs, sum_err_abs
         call app_log(APP_VERBATIM, app_msg)
     else if (pack_err > 0) then
         if (max_err_abs <= (pack_err * err_unit * 1.001)) then
             write(app_msg, equiv_pack_err_fmt) a%nomvar, b%etiket, level, a%ip2, a%ip3, &
-                max_rel_err, err, vara, sab, avg_a, avg_diff, max_err_abs, sum_err_abs, pack_err * err_unit
+                max_rel_err, err, vara, sab, avg_a, avg_b - avg_a, max_err_abs, sum_err_abs, pack_err * err_unit
             call app_log(APP_VERBATIM, app_msg)
         else
             write(app_msg, diff_pack_err_fmt) a%nomvar, b%etiket, level, a%ip2, a%ip3, &
-                max_rel_err, err, vara, sab, avg_a, avg_diff, max_err_abs, sum_err_abs, pack_err * err_unit
+                max_rel_err, err, vara, sab, avg_a, avg_b - avg_a, max_err_abs, sum_err_abs, pack_err * err_unit
             call app_log(APP_VERBATIM, app_msg)
             rcmp1d = 2
         endif
     else
         write(app_msg, diff_fmt) a%nomvar, b%etiket, level, a%ip2, a%ip3, &
-            max_rel_err, err, vara, sab, avg_a, avg_diff, max_err_abs, sum_err_abs
+            max_rel_err, err, vara, sab, avg_a, avg_b - avg_a, max_err_abs, sum_err_abs
         call app_log(APP_VERBATIM, app_msg)
         rcmp1d = 2
     endif
@@ -702,6 +666,13 @@ integer function rcmp1d(a, b, limite, limval, pack_err, rawIp1)
         call statfldx(a)
         call statfldx(b)
         call app_log(APP_VERBATIM, '')
+    endif
+
+    if (.not. ieee_is_finite(avg_a) .or. .not. ieee_is_finite(vara)) then
+        call app_log(APP_WARNING, 'Record in file A contains non-finite values')
+    endif
+    if (.not. ieee_is_finite(avg_b) .or. .not. ieee_is_finite(varb)) then
+        call app_log(APP_WARNING, 'Record in file B contains non-finite values')
     endif
 end function rcmp1d
 

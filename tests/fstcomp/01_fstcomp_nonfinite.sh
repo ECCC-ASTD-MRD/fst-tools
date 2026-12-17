@@ -18,6 +18,16 @@
 # test checks that marker for every record, and that the exit code is 2
 # (differences found; the last record, INNV, differs).
 #
+# Non-finite values are NOT special-cased per point: they propagate through
+# the statistics (FP traps are disabled), so max_rel_err becomes NaN and the
+# record is still reported as DIFFERENT (NaN <= errlim is false). Additionally,
+# a record whose mean is non-finite logs a warning naming the file(s):
+#   "Record in file A contains non-finite values"
+#   "Record in file B contains non-finite values"
+# Any non-finite element makes the mean non-finite, so the warning fires for exactly the records that
+# contain a non-finite value. The test checks the warning is attached to each
+# non-finite record and absent for the finite controls (SAME, FINC).
+#
 # This test also guards a former fstcomp bug: comparing a point where either
 # value is non-finite (NaN or +/-Inf) used to be reported as "equal". It now
 # passes.
@@ -85,6 +95,51 @@ check_same() {
     fi
 }
 
+# Extract a record's stats line plus the lines that immediately follow it
+# (warnings). Reliable because fstcomp logs the stats line and its warnings
+# through the same (synchronized) channel, so a record's warnings always come
+# right after its stats line. Warning lines start with "(WARNING)", not a
+# space, so they must be matched explicitly. $1 = the first-field marker
+# ("<NANF>" or "SAME").
+get_block() {
+    echo "${output}" | awk -v f="$1" '
+        $1 == f { found = 1; print; next }
+        found && (/^ / || /^\(/) { print; next }
+        found { exit }
+    '
+}
+
+# $1 = nomvar, $2 = "A" or "B": check the non-finite warning for that file is
+# attached to the record's block.
+check_warning() {
+    local nv=$1 file=$2 block
+    block=$(get_block "<${nv}>")
+    if echo "${block}" | grep -q "Record in file ${file} contains non-finite values"; then
+        ok "${nv}: 'file ${file}' non-finite warning attached"
+    else
+        bad "${nv}: no 'file ${file}' non-finite warning attached"
+    fi
+}
+
+# $1 = nomvar: check NO non-finite warning is attached (finite control).
+# Only the lines between this record's stats line and the NEXT record's stats
+# line belong to it; a warning line directly after belongs to this record, but
+# we must not swallow the next record's line (which starts with a space).
+check_no_warning() {
+    local nv=$1 block
+    block=$(echo "${output}" | awk -v f="${nv}" '
+        $1 == f { found = 1; next }
+        found && /^\(/ { print; next }
+        found { exit }
+    ')
+    if echo "${block}" | grep -q "contains non-finite values"; then
+        bad "${nv}: unexpected non-finite warning"
+        echo "${block}" | grep "contains non-finite values" | sed 's/^/    /'
+    else
+        ok "${nv}: no non-finite warning (finite record)"
+    fi
+}
+
 echo "=== controls ==="
 check_same SAME
 check_diff FINC
@@ -95,6 +150,16 @@ check_diff INFF
 check_diff NINF
 check_diff NANV
 check_diff INNV
+
+echo "=== non-finite warnings (A and B both contain a non-finite value) ==="
+for nv in NANF INFF NINF NANV INNV; do
+    check_warning "${nv}" A
+    check_warning "${nv}" B
+done
+
+echo "=== no warnings for finite records ==="
+check_no_warning SAME
+check_no_warning FINC
 
 echo "=== exit code ==="
 if [ ${rc} -eq 2 ]; then
