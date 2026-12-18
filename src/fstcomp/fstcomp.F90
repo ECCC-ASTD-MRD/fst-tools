@@ -571,18 +571,18 @@ integer function rcmp1d(a, b, limite, limval, pack_err, rawIp1)
         if (val_a /= val_b) then
             if (val_a /= 0.0) ratio = real( (max(val_a, val_b) - min(val_a, val_b)) / val_a * 100 )
             if (ratio > ratio_max) ratio_max = ratio
-            num_diff = num_diff + 1
-            err_abs = real( abs(val_a - val_b) )
-            sum_err_abs = sum_err_abs + err_abs
-            max_err_abs = max(err_abs, max_err_abs)
-            rel_err = 0.0
-            if (val_a /= 0.0) then
-                rel_err = abs(1.0 - val_b / val_a)
-            elseif (val_b /= 0.0) then
-                rel_err = abs(1.0 - val_a / val_b)
-            endif
-            max_rel_err = max(max_rel_err, rel_err)
-            err = err + rel_err
+                num_diff = num_diff + 1
+                err_abs = real( abs(val_a - val_b) )
+                sum_err_abs = sum_err_abs + err_abs
+                max_err_abs = max(err_abs, max_err_abs)
+                rel_err = 0.0
+                if (val_a /= 0.0) then
+                    rel_err = abs(1.0 - val_b / val_a)
+                elseif (val_b /= 0.0) then
+                    rel_err = abs(1.0 - val_a / val_b)
+                endif
+                if (.not. (rel_err < max_rel_err)) max_rel_err = rel_err
+                err = err + rel_err
             endif
     end do
 
